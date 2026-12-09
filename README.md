@@ -335,7 +335,7 @@ decoded from scans of *Softstrip Data Handling Manual*, *Softstrip System Applic
 | Cauzin STRIPPER print dump `HELLO-softstrip.fx80`, rendered with `tools/fx80_render.py` | 1 / 1 |
 | Own strips: A4 PDF → 600 dpi raster → page decode | byte-identical |
 | Own strips: test sheet printed on a 600 dpi laser, scanned at 600 dpi (5 prints) | see below |
-| Own strips: test sheet printed on an Epson inkjet, scanned at 600 dpi (7 prints) | see below |
+| Own strips: test sheet printed on an Epson inkjet, scanned at 600 dpi (8 prints) | see below |
 
 - "58 / 58" counts every strip `find_strips()` finds on those pages. An earlier count of "62 / 66"
   was wrong: it counted rescanned pages twice.
@@ -383,11 +383,12 @@ decoded from scans of *Softstrip Data Handling Manual*, *Softstrip System Applic
   | 600 dpi | PDF viewer, actual size | 100% | fail | fails | OK |
   | 720 dpi | IrfanView | 100% | fail | OK | OK |
   | 720 dpi | Windows print, "fit picture to frame" off (2 prints) | ≈97% | fail | fails | OK |
+  | 720 dpi | Windows print, "fit picture to frame" on | ≈98% | fail | fails | OK |
   | 720 dpi | PDF viewer, actual size | 100% | fail | OK | OK |
 
   - The default bit (T4) reads at the printer's own 720 dpi, unscaled; T3 never reads, so the
     inkjet holds one size less than the laser.
-  - Windows print scales by about 97% whatever its "fit" option says.
+  - Windows print scales by 97–98% whatever its "fit" option says.
   - Phone photos of the whole sheet (12 MP, about 310 dpi on A4) read nothing: the 600 dpi scan
     downscaled to 312 dpi still reads only T7. The decoder is meant for scans.
 - The self-test covers the following, with synthetic tilt, blur and noise:
