@@ -2,7 +2,7 @@ import argparse
 import os
 import sys
 
-from PIL import Image
+from PIL import Image, ImageOps
 
 from . import format, image
 
@@ -102,7 +102,7 @@ def decode(args):
 
     for path in args.images:
         try:
-            img = Image.open(path)
+            img = ImageOps.exif_transpose(Image.open(path))  # phones store portrait photos turned, with an EXIF tag
             crops = image.find_strips(img)
         except (OSError, ValueError) as ex:
             print(f'{path}: skipped, {ex}', file=sys.stderr)
