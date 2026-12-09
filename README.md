@@ -145,7 +145,8 @@ For reference:
 
 **Printing:** print at 100% / "actual size", never "fit to page", because scaling ruins the bit
 height. [examples/print_test_sheet.py](examples/print_test_sheet.py) makes an A4 page with seven
-bit sizes, from 0.127 × 0.169 mm to 0.296 × 0.423 mm, as PDF and as a 600 dpi PNG. Print it,
+bit sizes, from 0.127 × 0.169 mm to 0.296 × 0.423 mm, as PDF and as a 600 dpi PNG (for an Epson
+inkjet, whose driver works at 720 dpi: `python examples/print_test_sheet.py out 720`). Print it,
 scan it at 600 dpi, decode it, and compare the output to see what a given printer and scanner
 can manage.
 
