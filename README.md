@@ -2,7 +2,7 @@
 
 An encoder and decoder for the **Cauzin Softstrip**, the 2D barcode that 1980s computer magazines
 used to print programs and data (1985–1989). It writes files as printable strips and reads them
-back from scans. It needs only Python 3.9+, numpy and Pillow 10.1+. There is no machine learning and
+back from scans. It needs only Python 3.10+, numpy and Pillow 10.1+. There is no machine learning and
 no hardware reader involved.
 
 - **Encoder:** one or more files become strip images (PNG) or a print-ready PDF at true size, on A3,
