@@ -279,7 +279,9 @@ def _read(img):
 
     yy = np.arange(top, bot + 1)
     hw = max(pitch * 0.3, 0.5)
-    in_hsync = np.minimum(box(cx(5, yy), yy, hw, 0), box(cx(6, yy), yy, hw, 0)) > 0.5
+    # inside the sync's wide bar these cells are solid black; at 0.5, ink spread made a vsync row's
+    # parity dibit pass too, and the vsync rows and the strip header were taken for sync
+    in_hsync = np.minimum(box(cx(5, yy), yy, hw, 0), box(cx(6, yy), yy, hw, 0)) > 0.75
     # the sync ends where its first run of scan lines ends (marks above the strip may come first)
     start = int(np.argmax(in_hsync))
     y_rows = top + start + int(np.argmin(in_hsync[start:]))

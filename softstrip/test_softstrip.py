@@ -51,6 +51,11 @@ def test():
     assert roundtrip([File('ODD.COM', blob[:3000])], Geometry(nibbles=7)) == 1
     assert roundtrip([File('SCAN.BIN', blob[:9000])], Geometry(nibbles=9, cell_px=5, row_px=7), scan=True) > 1
 
+    # inkjet ink spread: black grows 1 px (0.04 mm) on every side; the vsync rows must not pass for sync
+    p, = build([File('INK', blob[:2000])], 'INK', 10 ** 6)  # half of random payloads failed at the old 0.5
+    img = Geometry().render(p).convert('L').filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(1))
+    assert parse([read(img)[0]])[1][0].data == blob[:2000]
+
     # a page of strips, scanned: find, read and reassemble them without cropping by hand
     g = Geometry(nibbles=8, dpi=400, cell_px=3, row_px=4)
     files = [File('PAGE.BIN', blob[:6000])]
