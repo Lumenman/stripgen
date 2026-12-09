@@ -152,8 +152,12 @@ can manage.
 
 The way to the printer matters as much as the bit size (see [Validation](#validation)):
 - print the PNG from a viewer that honours its dpi (IrfanView: original size, DPI from image);
-- the Windows photo viewer fits the page into the printable area, about 97%;
-- a PDF viewer at "actual size" kept the scale but read ten times worse than IrfanView;
+- the Windows photo viewer fits the page into the printable area, about 97%, even with "fit picture
+  to frame" turned off;
+- a PDF viewer at "actual size" kept the scale but read ten times worse than IrfanView on the
+  laser; on the Epson inkjet it read as well as IrfanView;
+- render at the printer's own resolution: on the Epson inkjet the 600 dpi sheet from IrfanView read
+  only T6–T7, the 720 dpi sheet T4–T7;
 - driver extras such as edge smoothing or "enhanced quality" made the same sheet read worse.
 
 Check the scale with a ruler: at the defaults a full strip is about 242 mm long.
@@ -331,6 +335,7 @@ decoded from scans of *Softstrip Data Handling Manual*, *Softstrip System Applic
 | Cauzin STRIPPER print dump `HELLO-softstrip.fx80`, rendered with `tools/fx80_render.py` | 1 / 1 |
 | Own strips: A4 PDF → 600 dpi raster → page decode | byte-identical |
 | Own strips: test sheet printed on a 600 dpi laser, scanned at 600 dpi (5 prints) | see below |
+| Own strips: test sheet printed on an Epson inkjet, scanned at 600 dpi (7 prints) | see below |
 
 - "58 / 58" counts every strip `find_strips()` finds on those pages. An earlier count of "62 / 66"
   was wrong: it counted rescanned pages twice.
@@ -367,6 +372,24 @@ decoded from scans of *Softstrip Data Handling Manual*, *Softstrip System Applic
   - A vector PDF (an experiment, not in the encoder) lets the printer rasterise at its own
     resolution. It cuts T1's wrong bits by 3.5×, but T1 and T2 still fail and T3 reads either way, so the
     encoder keeps writing raster PDFs.
+- Print → scan, the test sheet on an Epson inkjet (driver at 360 / 720 dpi; greyscale, high
+  quality, bidirectional printing off), the same scanner at 600 dpi. "OK" means byte-identical.
+  At 720 dpi the bits are the nearest whole pixels to the 600 dpi ones.
+
+  | Sheet | Print | Scale | T1–T3 ≤ 0.18×0.21 | T4 ≈ 0.17×0.25 | T5–T7 ≥ 0.21×0.28 |
+  |---|---|---|---|---|---|
+  | 600 dpi | IrfanView | 100% | fail | fails | T5 fails, T6–T7 OK |
+  | 600 dpi | Windows print, "fit picture to frame" off | ≈97% | fail | OK | OK |
+  | 600 dpi | PDF viewer, actual size | 100% | fail | fails | OK |
+  | 720 dpi | IrfanView | 100% | fail | OK | OK |
+  | 720 dpi | Windows print, "fit picture to frame" off (2 prints) | ≈97% | fail | fails | OK |
+  | 720 dpi | PDF viewer, actual size | 100% | fail | OK | OK |
+
+  - The default bit (T4) reads at the printer's own 720 dpi, unscaled; T3 never reads, so the
+    inkjet holds one size less than the laser.
+  - Windows print scales by about 97% whatever its "fit" option says.
+  - Phone photos of the whole sheet (12 MP, about 310 dpi on A4) read nothing: the 600 dpi scan
+    downscaled to 312 dpi still reads only T7. The decoder is meant for scans.
 - The self-test covers the following, with synthetic tilt, blur and noise:
   - round trips;
   - odd nibble counts;
@@ -384,7 +407,8 @@ decoded from scans of *Softstrip Data Handling Manual*, *Softstrip System Applic
 - A strip in a half-size photocopy of dot-matrix print is at the limit: 5 of 7 decode.
 - Special key strips (strip type `$01`), the reader expansion bytes and Cauzin's compression
   (type `$10`) are not supported: the decoder rejects them. They were never defined publicly.
-- Print → scan results come from one printer and one scanner. Another pair may need a larger bit.
+- Print → scan results come from two printers (a 600 dpi laser, an Epson inkjet) and one scanner.
+  Another pair may need a larger bit.
 - **Unverified: 3 px cells (T1, T2, 0.127 mm bits).** They fail on the 600 dpi laser above with
   every print path, raster or vector: at that size its dots smear across cells, so this is the
   printer's limit. Whether they read needs a printer that holds 0.127 mm dots cleanly (e.g. a
@@ -412,7 +436,8 @@ belongs to its authors and the PDFs are large:
 - `CauzinStripperEpson/`: the STRIPPER disassembly and print dump;
 - `references/`: the patents, the Cauzin documents and the thesis;
 - `tools/scan_pages.py`: the page scanner used for validation (needs PyMuPDF);
-- `printtest/`: output of the print test sheet.
+- `printtest/`: output of the print test sheet (laser);
+- `printtest-inkjet/`, `printtest-epson720/`: the 600 and 720 dpi sheets printed on an Epson inkjet.
 
 ## Sources
 
